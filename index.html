@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>After-lesson reflection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #F7F4EF;
+  --surface: #FFFFFF;
+  --border: #E2DDD6;
+  --text: #1C1917;
+  --muted: #78716C;
+  --hint: #A8A29E;
+  --accent: #2D6A4F;
+  --accent-light: #D8F3DC;
+  --accent-text: #1B4332;
+  --blue: #1E40AF;
+  --blue-light: #DBEAFE;
+  --blue-text: #1E3A8A;
+  --gold: #92400E;
+  --gold-light: #FEF3C7;
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+}
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem 4rem;
+}
+header { text-align: center; margin-bottom: 2rem; max-width: 480px; }
+header h1 { font-family: var(--serif); font-size: 1.9rem; font-weight: 400; line-height: 1.2; margin-bottom: 0.3rem; }
+header p { font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+
+.session-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--blue-light); color: var(--blue-text);
+  border-radius: 20px; padding: 4px 14px;
+  font-size: 0.75rem; font-weight: 500; margin-bottom: 1.5rem;
+}
+
+.progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 2rem; }
+.progress-dot { width: 28px; height: 4px; border-radius: 2px; background: var(--border); transition: background 0.3s; }
+.progress-dot.done { background: var(--accent); }
+.progress-dot.active { background: var(--blue); }
+
+.form-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.75rem;
+  width: 100%; max-width: 520px; margin-bottom: 1rem;
+}
+.card-eyebrow { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hint); margin-bottom: 1rem; }
+.field-label { font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 5px; display: block; }
+.field-hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; font-weight: 300; line-height: 1.5; }
+
+textarea {
+  width: 100%; font-family: var(--sans); font-size: 0.875rem; font-weight: 300;
+  line-height: 1.6; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 14px; resize: vertical; min-height: 76px;
+  transition: border-color 0.2s, background 0.2s; margin-bottom: 1.25rem;
+}
+textarea:focus { outline: none; border-color: var(--blue); background: #fff; }
+textarea:last-child { margin-bottom: 0; }
+
+.energy-label { font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 8px; display: block; }
+.energy-row { display: flex; gap: 8px; }
+.energy-btn {
+  width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); font-family: var(--sans); font-size: 0.875rem;
+  font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.15s;
+}
+.energy-btn:hover { border-color: var(--blue); color: var(--blue); }
+.energy-btn.selected { background: var(--blue-light); border-color: var(--blue); color: var(--blue-text); }
+
+.btn-row { display: flex; gap: 10px; max-width: 520px; width: 100%; margin-top: 0.25rem; }
+button.next, button.back {
+  font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
+  padding: 10px 24px; border-radius: 10px; cursor: pointer;
+  transition: all 0.15s; border: 1px solid var(--border);
+}
+button.next { background: var(--text); color: #fff; border-color: var(--text); margin-left: auto; }
+button.next:hover { background: #292524; }
+button.next:disabled { opacity: 0.4; cursor: not-allowed; }
+button.back { background: transparent; color: var(--muted); }
+button.back:hover { background: var(--border); color: var(--text); }
+
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+.summary-cell { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.summary-cell.full { grid-column: 1 / -1; }
+.summary-cell .s-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); margin-bottom: 4px; }
+.summary-cell .s-val { font-size: 0.8rem; color: var(--text); line-height: 1.5; font-weight: 300; }
+
+button.reflect {
+  width: 100%; font-family: var(--sans); font-size: 0.9rem; font-weight: 500;
+  padding: 13px; border-radius: 10px; border: none;
+  background: var(--accent); color: #fff; cursor: pointer; transition: background 0.15s;
+}
+button.reflect:hover { background: var(--accent-text); }
+button.reflect:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.ai-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.75rem;
+  width: 100%; max-width: 520px; margin-top: 1rem; display: none;
+}
+.ai-eyebrow { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+.ai-text { font-size: 0.9rem; line-height: 1.8; color: var(--text); font-weight: 300; white-space: pre-wrap; }
+
+.dots span { animation: blink 1.2s infinite; display: inline-block; font-size: 1.2rem; color: var(--hint); }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%,80%,100%{opacity:0.15} 40%{opacity:1} }
+
+.milestone-banner {
+  background: var(--gold-light); border: 1px solid #FDE68A;
+  border-radius: 12px; padding: 12px 16px; margin-bottom: 1rem;
+  font-size: 0.82rem; color: var(--gold); line-height: 1.5;
+  width: 100%; max-width: 520px; display: none;
+}
+.milestone-banner strong { font-weight: 500; display: block; margin-bottom: 2px; }
+
+.revision-pill {
+  background: var(--accent-light); border: 1px solid #B7E4C7;
+  border-radius: 10px; padding: 10px 14px; margin-bottom: 1.25rem;
+  font-size: 0.8rem; color: var(--accent-text); line-height: 1.6;
+}
+.revision-pill strong { font-weight: 500; display: block; margin-bottom: 3px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.history-item { margin-bottom: 0.875rem; padding-bottom: 0.875rem; border-bottom: 1px dashed var(--border); }
+.history-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.history-session-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); margin-bottom: 2px; }
+.history-topic { font-size: 0.83rem; font-weight: 500; color: var(--text); }
+.history-detail { font-size: 0.78rem; color: var(--muted); font-weight: 300; line-height: 1.4; margin-top: 1px; }
+
+button.restart { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); background: none; border: none; cursor: pointer; margin-top: 1.25rem; text-decoration: underline; text-underline-offset: 3px; }
+button.restart:hover { color: var(--text); }
+
+.step { display: none; flex-direction: column; align-items: center; width: 100%; }
+.step.active { display: flex; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>After-lesson reflection</h1>
+  <p>A few minutes to make today's lesson stick.</p>
+</header>
+
+<div class="session-badge" id="session-badge">Session —</div>
+
+<div class="milestone-banner" id="milestone-banner">
+  <strong>4-lesson milestone</strong>
+  After your reflection today, you'll get a full summary of the past four lessons — with encouragement and revision questions.
+</div>
+
+<div class="progress" id="progress"></div>
+
+<div class="step active" id="step-0">
+  <div class="form-card" id="revision-card" style="display:none;">
+    <div class="card-eyebrow">Before you start — a quick look back</div>
+    <div id="revision-content"></div>
+  </div>
+  <div class="form-card">
+    <div class="card-eyebrow">Step 1 of 4 — what happened today</div>
+    <label class="field-label">Topic and new language</label>
+    <p class="field-hint">What was the lesson about? What new words, phrases, or chunks did you learn?</p>
+    <textarea id="s0-topic" placeholder="e.g. We talked about describing symptoms. I learned 'I've been having…' and 'it tends to get worse when…'"></textarea>
+    <label class="energy-label">Energy today</label>
+    <div class="energy-row" id="energy-row">
+      <button class="energy-btn" data-v="1">1</button>
+      <button class="energy-btn" data-v="2">2</button>
+      <button class="energy-btn" data-v="3">3</button>
+      <button class="energy-btn" data-v="4">4</button>
+      <button class="energy-btn" data-v="5">5</button>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="next" onclick="goTo(1)">Next →</button>
+  </div>
+</div>
+
+<div class="step" id="step-1">
+  <div class="form-card">
+    <div class="card-eyebrow">Step 2 of 4 — what you noticed</div>
+    <label class="field-label">I tried to say… but couldn't</label>
+    <p class="field-hint">Write in Ukrainian or broken English — that's perfectly fine here.</p>
+    <textarea id="s1-gap" placeholder="e.g. Я хотіла сказати що в мене болить голова вже два дні але не знала як…"></textarea>
+    <label class="field-label">One thing I want to remember</label>
+    <textarea id="s1-remember" placeholder="e.g. 'I've been feeling off all day' sounds more natural than 'I feel bad'"></textarea>
+  </div>
+  <div class="btn-row">
+    <button class="back" onclick="goTo(0)">← Back</button>
+    <button class="next" onclick="goTo(2)">Next →</button>
+  </div>
+</div>
+
+<div class="step" id="step-2">
+  <div class="form-card">
+    <div class="card-eyebrow">Step 3 of 4 — using it</div>
+    <label class="field-label">Where in my work or life can I use this?</label>
+    <textarea id="s2-use" placeholder="e.g. Tomorrow I have a patient who asks about side effects. I can try 'it tends to…' there."></textarea>
+    <label class="field-label">Who will I say it to, and when exactly?</label>
+    <textarea id="s2-when" placeholder="e.g. My colleague Daria, during tomorrow's shift briefing"></textarea>
+  </div>
+  <div class="btn-row">
+    <button class="back" onclick="goTo(1)">← Back</button>
+    <button class="next" onclick="goTo(3)">Next →</button>
+  </div>
+</div>
+
+<div class="step" id="step-3">
+  <div class="form-card">
+    <div class="card-eyebrow">Step 4 of 4 — your reflection</div>
+    <div class="summary-grid" id="summary-grid"></div>
+    <button class="reflect" id="reflect-btn" onclick="getReflection()">Get my personalised reflection</button>
+  </div>
+  <div class="ai-card" id="ai-card">
+    <div class="ai-eyebrow" id="ai-eyebrow">Your AI learning companion</div>
+    <div class="ai-text" id="ai-text"><span class="dots"><span>·</span><span>·</span><span>·</span></span></div>
+    <button class="restart" onclick="resetAll()">Start a new reflection</button>
+  </div>
+  <div class="btn-row" id="back-row-3">
+    <button class="back" onclick="goTo(2)">← Back</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'esl_reflections_v1';
+const STEPS = 4;
+let energy = null;
+
+function getSessions() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveSessions(s) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+}
+
+function currentSessionNumber() {
+  return getSessions().length + 1;
+}
+
+function isMilestone(n) {
+  return n % 4 === 0;
+}
+
+function buildProgress() {
+  const el = document.getElementById('progress');
+  el.innerHTML = '';
+  for (let i = 0; i < STEPS; i++) {
+    const d = document.createElement('div');
+    d.className = 'progress-dot';
+    d.id = 'dot-' + i;
+    el.appendChild(d);
+  }
+}
+
+function updateProgress(current) {
+  for (let i = 0; i < STEPS; i++) {
+    const d = document.getElementById('dot-' + i);
+    d.className = 'progress-dot' + (i < current ? ' done' : i === current ? ' active' : '');
+  }
+}
+
+function goTo(n) {
+  document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i === n));
+  updateProgress(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 3) buildSummary();
+}
+
+function showRevisionCard(sessions) {
+  const card = document.getElementById('revision-card');
+  const content = document.getElementById('revision-content');
+  const last = sessions[sessions.length - 1];
+  const prev = sessions.slice(-3);
+  let html = '';
+
+  if (last && last.plan) {
+    html += `<div class="revision-pill">
+      <strong>Last session — did you try it?</strong>
+      You planned to speak English with: <em>${last.plan.slice(0, 120)}</em>. How did it go?
+    </div>`;
+  }
+
+  if (prev.length > 0) {
+    html += `<p class="field-hint" style="margin-bottom:10px;">Recent lessons:</p>`;
+    prev.forEach(s => {
+      html += `<div class="history-item">
+        <div class="history-session-label">Session ${s.number} &middot; ${s.date || ''}</div>
+        <div class="history-topic">${(s.topic || '—').slice(0, 90)}</div>
+        ${s.remember ? `<div class="history-detail">To remember: ${s.remember.slice(0, 100)}</div>` : ''}
+      </div>`;
+    });
+  }
+
+  if (html) { content.innerHTML = html; card.style.display = 'block'; }
+}
+
+function init() {
+  buildProgress();
+  updateProgress(0);
+  const n = currentSessionNumber();
+  document.getElementById('session-badge').textContent = 'Session ' + n;
+  if (isMilestone(n)) document.getElementById('milestone-banner').style.display = 'block';
+  const sessions = getSessions();
+  if (sessions.length > 0) showRevisionCard(sessions);
+}
+
+document.getElementById('energy-row').addEventListener('click', e => {
+  if (!e.target.dataset.v) return;
+  energy = e.target.dataset.v;
+  document.querySelectorAll('.energy-btn').forEach(b => b.classList.remove('selected'));
+  e.target.classList.add('selected');
+});
+
+function buildSummary() {
+  const vals = {
+    'Topic & chunks': document.getElementById('s0-topic').value || '—',
+    'Energy': (energy || '—') + ' / 5',
+    'Tried to say': document.getElementById('s1-gap').value || '—',
+    'To remember': document.getElementById('s1-remember').value || '—',
+    'Where & when': (document.getElementById('s2-use').value || '—') + ' · ' + (document.getElementById('s2-when').value || '—'),
+  };
+  document.getElementById('summary-grid').innerHTML = Object.entries(vals).map(([k, v], i) =>
+    `<div class="summary-cell${i === 4 ? ' full' : ''}">
+      <div class="s-label">${k}</div>
+      <div class="s-val">${String(v).slice(0, 140)}</div>
+    </div>`
+  ).join('');
+}
+
+function buildPrompt(n, isMilestoneSession) {
+  const topic = document.getElementById('s0-topic').value;
+  const gap = document.getElementById('s1-gap').value;
+  const remember = document.getElementById('s1-remember').value;
+  const use = document.getElementById('s2-use').value;
+  const when = document.getElementById('s2-when').value;
+  const en = energy || 'not given';
+  const sessions = getSessions();
+
+  const historyText = sessions.length > 0
+    ? sessions.slice(-6).map(s =>
+        `Session ${s.number} (${s.date}): topic="${s.topic}", gap they noticed="${s.gap}", wanted to remember="${s.remember}", planned to use it with="${s.plan}", energy=${s.energy}`
+      ).join('\n')
+    : 'No previous sessions recorded yet.';
+
+  const todayBlock = `Today — Session ${n}:
+- Topic and new chunks: ${topic}
+- Energy: ${en}/5
+- Tried to say but couldn't: ${gap}
+- One thing to remember: ${remember}
+- Where they'll use it: ${use}
+- Who and when: ${when}`;
+
+  if (isMilestoneSession) {
+    return `You are a warm English language learning coach for Ukrainian adult learners. This is session ${n} — a milestone (every 4 lessons triggers a summary).
+
+Write two clearly separated sections:
+
+SECTION 1 — Today's reflection (2 paragraphs, no bullet points):
+Paragraph 1: Acknowledge today's lesson. If they wrote a language gap in Ukrainian or broken English, gently give them the natural English version they were looking for.
+Paragraph 2: One concrete micro-tip or natural chunk directly connected to their lesson topic or planned use context.
+
+Then add a line break and write:
+
+SECTION 2 — Looking back at the last 4 lessons
+Paragraph 1: Celebrate their consistency warmly and specifically — mention actual topics or chunks from the session history. No generic praise.
+Paragraph 2: Name one recurring strength you notice across sessions.
+Paragraph 3: Name one recurring gap or pattern worth their attention going forward.
+Paragraph 4: Ask two specific revision questions about language from earlier sessions — conversational in tone, not test-like. Reference actual chunks or topics from the history.
+Final line: One short encouraging sentence to close.
+
+Previous sessions:
+${historyText}
+
+${todayBlock}
+
+Write in English. Warm, personal, like a knowledgeable friend. No hollow openers.`;
+  }
+
+  return `You are a warm English language learning coach for Ukrainian adult learners. This is session ${n}. Write 3 short paragraphs, no bullet points:
+
+Paragraph 1: Acknowledge today's lesson and the learner's effort. If they wrote a language gap in Ukrainian or broken English, gently give the natural English version.
+Paragraph 2: Ask ONE thoughtful follow-up question. If there are previous sessions, make it reference something specific from an earlier lesson to encourage active recall — frame it naturally, not like a quiz.
+Paragraph 3: Give one concrete micro-tip or natural English chunk connected to their topic or planned use context.
+
+Previous sessions (for revision references):
+${historyText}
+
+${todayBlock}
+
+Write in English. Warm, personal tone. No hollow openers like "Great job!" — go straight in.`;
+}
+
+async function getReflection() {
+  const n = currentSessionNumber();
+  const milestone = isMilestone(n);
+
+  document.getElementById('ai-card').style.display = 'block';
+  document.getElementById('reflect-btn').disabled = true;
+  document.getElementById('back-row-3').style.display = 'none';
+  if (milestone) document.getElementById('ai-eyebrow').textContent = 'Today\'s reflection + 4-lesson summary';
+  document.getElementById('ai-text').innerHTML = '<span class="dots"><span>·</span><span>·</span><span>·</span></span>';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: milestone ? 1800 : 1000,
+        messages: [{ role: 'user', content: buildPrompt(n, milestone) }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || 'Something went wrong — please try again.';
+    document.getElementById('ai-text').innerText = text;
+
+    const sessions = getSessions();
+    sessions.push({
+      number: n,
+      date: new Date().toISOString().slice(0, 10),
+      topic: document.getElementById('s0-topic').value.slice(0, 200),
+      gap: document.getElementById('s1-gap').value.slice(0, 200),
+      remember: document.getElementById('s1-remember').value.slice(0, 200),
+      use: document.getElementById('s2-use').value.slice(0, 200),
+      plan: document.getElementById('s2-when').value.slice(0, 200),
+      energy: energy || 'not given',
+      milestone
+    });
+    saveSessions(sessions);
+
+  } catch (e) {
+    document.getElementById('ai-text').innerText = 'Could not reach the AI. Please check your connection and try again.';
+  }
+}
+
+function resetAll() {
+  ['s0-topic','s1-gap','s1-remember','s2-use','s2-when'].forEach(id => document.getElementById(id).value = '');
+  energy = null;
+  document.querySelectorAll('.energy-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('ai-card').style.display = 'none';
+  document.getElementById('reflect-btn').disabled = false;
+  document.getElementById('back-row-3').style.display = 'flex';
+  document.getElementById('ai-eyebrow').textContent = 'Your AI learning companion';
+  document.getElementById('milestone-banner').style.display = 'none';
+  document.getElementById('revision-card').style.display = 'none';
+
+  const n = currentSessionNumber();
+  document.getElementById('session-badge').textContent = 'Session ' + n;
+  if (isMilestone(n)) document.getElementById('milestone-banner').style.display = 'block';
+  const sessions = getSessions();
+  if (sessions.length > 0) showRevisionCard(sessions);
+  goTo(0);
+}
+
+init();
+</script>
+</body>
+</html>
